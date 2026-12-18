@@ -8,8 +8,23 @@ func _ready() -> void:
 	%TrainingButton.pressed.connect(_on_training_pressed)
 	%WaveButton.pressed.connect(_on_wave_pressed)
 	%QuitButton.pressed.connect(_on_quit_pressed)
+	_add_difficulty_button()
 	%TrainingButton.grab_focus()
 	_update_records()
+
+## Botão "Dificuldade: X" criado em código, logo abaixo do Modo Ondas.
+func _add_difficulty_button() -> void:
+	var wave_button: Button = %WaveButton
+	var b := Button.new()
+	b.name = "DifficultyButton"
+	b.custom_minimum_size = wave_button.custom_minimum_size
+	b.add_theme_font_size_override("font_size", wave_button.get_theme_font_size("font_size"))
+	b.text = "Dificuldade: %s" % GameState.DIFFICULTY_NAMES[GameState.difficulty]
+	b.pressed.connect(func():
+		Audio.play("click")
+		GameState.set_difficulty((GameState.difficulty + 1) % 3)
+		b.text = "Dificuldade: %s" % GameState.DIFFICULTY_NAMES[GameState.difficulty])
+	wave_button.add_sibling(b)
 
 func _update_records() -> void:
 	var label: Label = get_node_or_null("%RecordsLabel")

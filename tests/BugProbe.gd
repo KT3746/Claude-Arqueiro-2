@@ -17,6 +17,7 @@ func _ready() -> void:
 	_test_accuracy_with_kills()
 	_test_colossus_waves()
 	_test_heal_cap()
+	_test_difficulty()
 	_report()
 
 func _check(ok: bool, name: String, detail: String = "") -> void:
@@ -142,6 +143,24 @@ func _test_heal_cap() -> void:
 	_check(at_max and GameState.health == GameState.MAX_HEALTH - 30, "cura entre ondas respeita a vida máxima",
 		"vida ficou %d" % GameState.health)
 	GameState.reset_run()
+
+# 10. Dificuldade: no fácil o espectro bate menos que no difícil
+func _test_difficulty() -> void:
+	var scene: PackedScene = load("res://scenes/entities/Enemy.tscn")
+	var wm = load("res://scripts/WaveManager.gd").new()
+	var saved: int = GameState.difficulty
+	GameState.current_wave = 1
+	var dano := []
+	for d in [0, 2]:
+		GameState.difficulty = d
+		var e = scene.instantiate()
+		wm._configure_enemy(e)
+		dano.append(e.attack_damage)
+		e.free()
+	wm.free()
+	GameState.difficulty = saved
+	GameState.reset_run()
+	_check(dano[0] < dano[1], "dificuldade muda o dano dos espectros", "fácil %d, difícil %d" % dano)
 
 func _report() -> void:
 	print("\n================ SONDA DE BUGS ================")

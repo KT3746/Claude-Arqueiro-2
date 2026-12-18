@@ -101,6 +101,10 @@ func _configure_enemy(enemy: Node) -> void:
 	else:
 		enemy.max_health = min(40 + (wave - 1) * 4, 100)
 		enemy.move_speed = min(2.4 + (wave - 1) * 0.12, 4.0)
+	# Dificuldade do menu: muda o dano e a velocidade de todos os tipos.
+	var d: int = GameState.difficulty
+	enemy.attack_damage = int(round(enemy.attack_damage * GameState.DIFFICULTY_DAMAGE[d]))
+	enemy.move_speed *= GameState.DIFFICULTY_SPEED[d]
 
 func _on_enemy_died() -> void:
 	_alive_enemies -= 1

@@ -24,6 +24,11 @@ var current_wave: int = 0
 var combo: int = 0
 var arrows_fired: int = 0
 var arrows_hit: int = 0
+## Dificuldade escolhida no menu: 0 Fácil, 1 Normal, 2 Difícil (fica salva).
+var difficulty: int = 1
+const DIFFICULTY_NAMES := ["Fácil", "Normal", "Difícil"]
+const DIFFICULTY_DAMAGE := [0.6, 1.0, 1.4]
+const DIFFICULTY_SPEED := [0.85, 1.0, 1.15]
 
 ## True do momento da morte até o próximo reset_run(). Impede que cada
 ## ataque extra de inimigo dispare game_over de novo.
@@ -128,7 +133,12 @@ func flush_save() -> void:
 	_save_dirty = false
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
-		file.store_var({"high_score": high_score, "best_wave": best_wave})
+		file.store_var({"high_score": high_score, "best_wave": best_wave, "difficulty": difficulty})
+
+func set_difficulty(level: int) -> void:
+	difficulty = clampi(level, 0, 2)
+	_save_dirty = true
+	flush_save()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
@@ -144,3 +154,4 @@ func _load() -> void:
 	if typeof(data) == TYPE_DICTIONARY:
 		high_score = int(data.get("high_score", 0))
 		best_wave = int(data.get("best_wave", 0))
+		difficulty = clampi(int(data.get("difficulty", 1)), 0, 2)
