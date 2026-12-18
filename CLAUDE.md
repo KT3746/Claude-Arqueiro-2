@@ -16,7 +16,7 @@ Container novo não tem Godot. Instalar:
 ```
 curl -sSL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip && unzip -o -q /tmp/g.zip -d /tmp && mv /tmp/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot4
 ```
-- Regressão: `godot4 --headless tests/BugProbe.tscn` (deve dar 10 ok, 0 falhas).
+- Regressão: `godot4 --headless tests/BugProbe.tscn` (deve dar 11 ok, 0 falhas).
 - Render real (pega erros que o headless não pega): `xvfb-run -a godot4 --rendering-driver opengl3 --quit-after 90 scenes/WaveArena.tscn`.
 - Erro "Parameter m is null" em `--headless` puro é artefato do driver dummy — ignorar se some com opengl3.
 - Exportar exige templates (~1GB): `Godot_v4.3-stable_export_templates.tpz` → `~/.local/share/godot/export_templates/4.3.stable/`.

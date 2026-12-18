@@ -11,6 +11,8 @@ signal all_enemies_defeated
 @export var enemies_per_wave_increase: int = 2
 @export var time_between_waves: float = 4.0
 @export var spawn_stagger: float = 0.6
+## Vida recuperada ao limpar uma onda.
+const WAVE_CLEAR_HEAL := 20
 
 var _spawn_points: Array[Node3D] = []
 var _alive_enemies: int = 0
@@ -107,4 +109,6 @@ func _on_enemy_died() -> void:
 		wave_cleared.emit(GameState.current_wave)
 		if GameState.health <= 0:
 			return
+		# Respiro entre ondas: recupera um pouco de vida (sem passar do máximo).
+		GameState.heal(WAVE_CLEAR_HEAL)
 		get_tree().create_timer(time_between_waves, false).timeout.connect(_next_wave)

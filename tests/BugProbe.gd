@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_world_bounds()
 	_test_accuracy_with_kills()
 	_test_colossus_waves()
+	_test_heal_cap()
 	_report()
 
 func _check(ok: bool, name: String, detail: String = "") -> void:
@@ -129,6 +130,18 @@ func _test_colossus_waves() -> void:
 	GameState.reset_run()
 	_check(counts[3] == 0 and counts[8] > 20 and counts[8] < 120, "colosso só a partir da onda 5, com frequência razoável",
 		"onda 3: %d, onda 8: %d de 300" % [counts[3], counts[8]])
+
+# 9. Cura entre ondas nunca passa da vida máxima
+func _test_heal_cap() -> void:
+	GameState.reset_run()
+	GameState.take_damage(10)
+	GameState.heal(20)
+	var at_max: bool = GameState.health == GameState.MAX_HEALTH
+	GameState.take_damage(50)
+	GameState.heal(20)
+	_check(at_max and GameState.health == GameState.MAX_HEALTH - 30, "cura entre ondas respeita a vida máxima",
+		"vida ficou %d" % GameState.health)
+	GameState.reset_run()
 
 func _report() -> void:
 	print("\n================ SONDA DE BUGS ================")

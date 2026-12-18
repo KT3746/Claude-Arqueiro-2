@@ -128,8 +128,11 @@ func _on_wave_changed(w: int) -> void:
 	wave_label.text = "Onda %d" % w
 	_show_banner("Onda %d" % w, Color(0.96, 0.92, 0.8))
 
+## Mesmo valor de WaveManager.WAVE_CLEAR_HEAL (só para o texto do aviso).
+const WAVE_HEAL_TEXT := 20
+
 func _on_wave_cleared(w: int) -> void:
-	_show_banner("Onda %d limpa!" % w, Color(0.6, 0.95, 0.6))
+	_show_banner("Onda %d limpa!  +%d de vida" % [w, WAVE_HEAL_TEXT], Color(0.6, 0.95, 0.6))
 
 func _show_banner(text: String, color: Color) -> void:
 	wave_banner.text = text
