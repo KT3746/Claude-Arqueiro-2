@@ -15,6 +15,8 @@ Branch de trabalho: `claude/first-person-archer-game-3r1tl0`.
 - Controles de toque (`TouchControls`) só aparecem em tela de toque.
 - Visual 100% procedural (primitivas + materiais em código), sem assets externos.
 - Builds: preset "Windows Desktop" e "Web" em `export_presets.cfg` (tests/ excluído). Web publicado pelo usuário via itch.io (upload do zip).
+- Publicação: ramo `gh-pages` (órfão, só builds) tem o Web na raiz + `Arqueiro-Windows.zip`. Para atualizar: exportar, copiar `build/web/*` + zip do exe para um repo novo, commitar e dar push em `gh-pages`. Links: https://kt3746.github.io/Claude-Arqueiro-2/ (exige Pages ligado nas configurações) e https://github.com/KT3746/Claude-Arqueiro-2/raw/gh-pages/Arqueiro-Windows.zip.
+- Windows usa renderizador Compatibility (`rendering_method.windows`) para rodar em PCs antigos/Windows 7.
 
 ## Validar mudanças (obrigatório antes de commit)
 Container novo não tem Godot. Instalar:
