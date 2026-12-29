@@ -23,6 +23,9 @@ const LOW_HEALTH_RATIO := 0.35 # abaixo disso a vinheta vermelha pulsa
 @onready var wave_banner: Label = $Margin/WaveBanner
 
 var player: Node = null
+var _boss_box: VBoxContainer = null
+var _boss_label: Label = null
+var _boss_bar: ProgressBar = null
 var _banner_timer: float = 0.0
 var _popup_timer: float = 0.0
 var _damage_flash: float = 0.0
@@ -41,6 +44,8 @@ func _ready() -> void:
 	GameState.combo_changed.connect(_on_combo_changed)
 	GameState.hit_registered.connect(_on_hit_registered)
 	GameState.game_over.connect(_on_game_over)
+	GameState.boss_changed.connect(_on_boss_changed)
+	_build_boss_bar()
 	restart_button.pressed.connect(_on_restart_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
 
@@ -51,7 +56,7 @@ func _ready() -> void:
 
 	_last_health = GameState.health
 	_on_score_changed(GameState.score)
-	_on_health_changed(GameState.health, GameState.MAX_HEALTH)
+	_on_health_changed(GameState.health, GameState.max_health)
 	_on_wave_changed(GameState.current_wave)
 	_on_combo_changed(GameState.combo)
 	game_over_panel.hide()
@@ -86,7 +91,7 @@ func _process(delta: float) -> void:
 func _update_vignette(delta: float) -> void:
 	_damage_flash = max(0.0, _damage_flash - delta * 2.2)
 	var low: float = 0.0
-	var ratio: float = float(GameState.health) / float(GameState.MAX_HEALTH)
+	var ratio: float = float(GameState.health) / float(GameState.max_health)
 	if GameState.health > 0 and ratio < LOW_HEALTH_RATIO:
 		_pulse_time += delta * 3.0
 		var danger: float = 1.0 - (ratio / LOW_HEALTH_RATIO)
@@ -103,6 +108,7 @@ func _on_score_changed(s: int) -> void:
 
 func _on_health_changed(h: int, max_h: int) -> void:
 	health_bar.max_value = max_h
+	health_bar.offset_right = health_bar.offset_left + 2.0 * max_h # Vigor alonga a barra
 	health_bar.value = h
 	if _last_health != -1 and h < _last_health:
 		_damage_flash = 0.85
@@ -126,7 +132,40 @@ func _on_wave_changed(w: int) -> void:
 		return
 	wave_label.show()
 	wave_label.text = "Onda %d" % w
-	_show_banner("Onda %d" % w, Color(0.96, 0.92, 0.8))
+	if w % 5 == 0: # mesma regra de WaveManager.BOSS_EVERY
+		_show_banner("Onda %d: o Guardião despertou" % w, Color(1.0, 0.62, 0.3))
+	else:
+		_show_banner("Onda %d" % w, Color(0.96, 0.92, 0.8))
+
+## Barra de vida do chefe, no alto da tela.
+func _build_boss_bar() -> void:
+	_boss_box = VBoxContainer.new()
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_box.offset_left = -220.0
+	_boss_box.offset_right = 220.0
+	_boss_box.offset_top = 58.0
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_label = Label.new()
+	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_label.add_theme_font_size_override("font_size", 20)
+	_boss_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.45))
+	_boss_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_boss_bar = ProgressBar.new()
+	_boss_bar.show_percentage = false
+	_boss_bar.custom_minimum_size = Vector2(440, 16)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.82, 0.3, 0.16)
+	_boss_bar.add_theme_stylebox_override("fill", fill)
+	_boss_box.add_child(_boss_label)
+	_boss_box.add_child(_boss_bar)
+	$Margin.add_child(_boss_box)
+	_boss_box.hide()
+
+func _on_boss_changed(boss_name: String, hp: int, max_hp: int) -> void:
+	_boss_box.visible = hp > 0
+	_boss_label.text = boss_name
+	_boss_bar.max_value = max_hp
+	_boss_bar.value = hp
 
 ## Mesmo valor de WaveManager.WAVE_CLEAR_HEAL (só para o texto do aviso).
 const WAVE_HEAL_TEXT := 20

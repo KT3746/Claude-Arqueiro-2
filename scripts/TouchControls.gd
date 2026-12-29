@@ -30,6 +30,25 @@ func _ready() -> void:
 		return
 	player = get_tree().get_first_node_in_group("player")
 	joystick_layer.visible = false
+	_add_pause_button()
+
+## No celular não existe Esc: sem este botão não havia como pausar.
+func _add_pause_button() -> void:
+	var b := Button.new()
+	b.name = "PauseButton"
+	b.text = "II"
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 24)
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -84.0
+	b.offset_right = -24.0
+	b.offset_top = 62.0
+	b.offset_bottom = 122.0
+	b.pressed.connect(func():
+		var menu := get_tree().get_first_node_in_group("pause_menu")
+		if menu:
+			menu.toggle())
+	add_child(b)
 
 func _shoot_rect() -> Rect2:
 	return Rect2(shoot_button.global_position, shoot_button.size)

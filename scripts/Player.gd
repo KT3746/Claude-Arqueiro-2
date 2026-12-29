@@ -34,6 +34,7 @@ var _last_health: int = -1
 var _hit_stop_token: int = 0
 var _spawn_transform: Transform3D
 var alive: bool = true
+var _base_draw_time: float = 0.9
 
 ## Se o jogador cair abaixo disso, foi parar fora do mundo — devolvemos ele
 ## ao ponto inicial em vez de deixar cair pra sempre.
@@ -63,6 +64,7 @@ func _ready() -> void:
 	GameState.big_hit.connect(_on_big_hit)
 	GameState.health_changed.connect(_on_health_changed)
 	_last_health = GameState.health
+	_base_draw_time = max_draw_time
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not alive:
@@ -114,6 +116,7 @@ func _handle_movement(delta: float) -> void:
 	var target_speed: float = walk_speed
 	if Input.is_action_pressed("sprint") and not is_aiming and not is_drawing and input_dir.y < 0.0:
 		target_speed = sprint_speed
+	target_speed *= 1.0 + 0.12 * GameState.upgrade_level("agil")
 	if is_aiming:
 		target_speed *= aim_speed_mult
 
@@ -147,6 +150,7 @@ func _handle_draw(delta: float) -> void:
 	if Input.is_action_just_pressed("shoot") and not is_drawing:
 		is_drawing = true
 		draw_time = 0.0
+		max_draw_time = _base_draw_time * pow(0.82, GameState.upgrade_level("rapidez"))
 		Audio.play("draw", -8.0)
 	if is_drawing:
 		if Input.is_action_pressed("shoot"):
@@ -161,12 +165,23 @@ func _fire_arrow() -> void:
 	if draw_time < min_draw_time:
 		t = 0.15
 	var speed: float = lerp(min_launch_speed, max_launch_speed, t)
-	var arrow: RigidBody3D = arrow_scene.instantiate()
-	get_tree().current_scene.add_child(arrow)
 	var dir: Vector3 = -camera.global_transform.basis.z
-	arrow.launch(muzzle.global_position, dir * speed)
+	_launch_arrow(dir * speed, false)
+	# Flecha múltipla: um par extra em leque por nível.
+	for i in range(GameState.upgrade_level("multipla")):
+		for side in [-1.0, 1.0]:
+			_launch_arrow(dir.rotated(camera.global_transform.basis.y, side * deg_to_rad(3.5) * (i + 1)) * speed, true)
 	GameState.register_shot()
 	Audio.play("release", -2.0, lerp(0.9, 1.15, t))
+
+func _launch_arrow(velocity_vec: Vector3, extra: bool) -> void:
+	var arrow: RigidBody3D = arrow_scene.instantiate()
+	arrow.damage = int(round(20.0 * (1.0 + 0.3 * GameState.upgrade_level("forca"))))
+	arrow.pierce = GameState.upgrade_level("perfura")
+	arrow.burn_level = GameState.upgrade_level("fogo")
+	arrow.is_extra = extra
+	get_tree().current_scene.add_child(arrow)
+	arrow.launch(muzzle.global_position, velocity_vec)
 
 func _on_big_hit() -> void:
 	_shake_strength = max(_shake_strength, 0.12)

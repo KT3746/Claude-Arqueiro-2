@@ -48,7 +48,7 @@ horizontal_alignment = 1
 text = "Recorde: 0 pontos · Onda 0"
 
 [node name="Spacer" type="Control" parent="Center/Box"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 10)
 
 [node name="TrainingButton" type="Button" parent="Center/Box"]
 unique_name_in_owner = true

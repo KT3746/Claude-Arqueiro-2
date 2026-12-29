@@ -12,6 +12,8 @@ var _paused: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 6
+	add_to_group("pause_menu")
 	panel.hide()
 	resume_button.pressed.connect(_on_resume_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
@@ -19,11 +21,21 @@ func _ready() -> void:
 	GameState.game_over.connect(_on_game_over)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and GameState.health > 0:
-		if _paused:
-			_resume()
-		else:
-			_pause()
+	if event.is_action_pressed("pause"):
+		toggle()
+
+## Também chamado pelo botão de pausa da tela de toque.
+func toggle() -> void:
+	if GameState.health <= 0:
+		return
+	# A escolha de melhoria já pausa o jogo; pausar por cima deixaria a árvore solta.
+	var upgrade := get_tree().get_first_node_in_group("upgrade_menu")
+	if upgrade and upgrade.is_open():
+		return
+	if _paused:
+		_resume()
+	else:
+		_pause()
 
 func _pause() -> void:
 	_paused = true

@@ -18,6 +18,11 @@ func _ready() -> void:
 	_test_colossus_waves()
 	_test_heal_cap()
 	_test_difficulty()
+	_test_upgrades()
+	_test_boss()
+	await _test_fast_arrow()
+	await _test_orb()
+	await _test_upgrade_menu()
 	_report()
 
 func _check(ok: bool, name: String, detail: String = "") -> void:
@@ -161,6 +166,100 @@ func _test_difficulty() -> void:
 	GameState.difficulty = saved
 	GameState.reset_run()
 	_check(dano[0] < dano[1], "dificuldade muda o dano dos espectros", "fácil %d, difícil %d" % dano)
+
+# 11. Melhorias: respeitam o nível máximo e zeram na partida seguinte
+func _test_upgrades() -> void:
+	GameState.reset_run()
+	for i in range(10):
+		GameState.add_upgrade("vigor")
+	var capped: bool = GameState.upgrade_level("vigor") == 3 and GameState.max_health == 175 and GameState.health == 175
+	for id in GameState.UPGRADES:
+		for i in range(10):
+			GameState.add_upgrade(id)
+	var none_left: bool = GameState.pick_upgrades(3).is_empty()
+	GameState.reset_run()
+	_check(capped and none_left, "melhorias param no nível máximo")
+	_check(GameState.max_health == 100 and GameState.upgrades.is_empty() and GameState.pick_upgrades(3).size() == 3,
+		"melhorias zeram na partida nova")
+
+# 12. Chefe só em múltiplos de 5, com vida de chefe
+func _test_boss() -> void:
+	var wm = load("res://scripts/WaveManager.gd").new()
+	var e = load("res://scenes/entities/Enemy.tscn").instantiate()
+	GameState.current_wave = 10
+	wm._configure_boss(e)
+	_check(wm.is_boss_wave(5) and wm.is_boss_wave(10) and not wm.is_boss_wave(4) and not wm.is_boss_wave(0)
+		and e.max_health > 500 and e.boss_name != "", "chefe a cada 5 ondas")
+	e.free()
+	wm.free()
+	GameState.reset_run()
+
+# 13. Flecha na força máxima não atravessa a cabeça sem contar (várias distâncias)
+func _test_fast_arrow() -> void:
+	GameState.reset_run()
+	var hits := 0
+	var tries := 12
+	for i in range(tries):
+		var e = load("res://scenes/entities/Enemy.tscn").instantiate()
+		e.max_health = 10000
+		add_child(e)
+		e.set_physics_process(false)
+		e.global_position = Vector3(0, 0, -8.0 - i * 0.06)
+		var a = load("res://scenes/entities/Arrow.tscn").instantiate()
+		add_child(a)
+		a.gravity_scale = 0.0
+		a.launch(Vector3(0.2, 1.68, 0), Vector3(0, 0, -44.0))
+		for k in range(24):
+			await get_tree().physics_frame
+		if e.health < 10000:
+			hits += 1
+		if is_instance_valid(a):
+			a.queue_free()
+		e.queue_free()
+		await get_tree().physics_frame
+	_check(hits == tries, "flecha rápida nunca pula o alvo", "%d de %d acertos" % [hits, tries])
+	GameState.reset_run()
+
+# (o grupo da hitbox precisa ficar no cabeçalho do nó no .tscn; como linha solta
+#  o Godot ignora, e por isso nenhuma flecha acertava os inimigos)
+# 14. Esfera do Feiticeiro machuca quem fica parado e erra quem sai da frente
+func _test_orb() -> void:
+	var player := Node3D.new()
+	player.add_to_group("player")
+	add_child(player)
+	player.global_position = Vector3(30, 0, 0)
+	var damage := []
+	for dodge in [false, true]:
+		GameState.reset_run()
+		player.global_position = Vector3(30, 0, 0)
+		var orb := Node3D.new()
+		orb.set_script(load("res://scripts/Orb.gd"))
+		orb.direction = Vector3(0, 0, -1)
+		add_child(orb)
+		orb.global_position = Vector3(30, 1.2, 4)
+		if dodge:
+			player.global_position.x += 1.5
+		for k in range(60):
+			await get_tree().physics_frame
+		damage.append(100 - GameState.health)
+		if is_instance_valid(orb):
+			orb.queue_free()
+	player.queue_free()
+	GameState.reset_run()
+	_check(damage[0] == 10 and damage[1] == 0, "esfera acerta parado e dá para desviar", str(damage))
+
+# 15. Escolha de melhoria pausa, aplica e despausa
+func _test_upgrade_menu() -> void:
+	GameState.reset_run()
+	var menu := CanvasLayer.new()
+	menu.set_script(load("res://scripts/UpgradeMenu.gd"))
+	add_child(menu)
+	menu.open(1)
+	var paused: bool = get_tree().paused
+	menu.choose(0)
+	_check(paused and not get_tree().paused and GameState.upgrades.size() == 1, "menu de melhoria pausa e devolve o jogo")
+	menu.queue_free()
+	GameState.reset_run()
 
 func _report() -> void:
 	print("\n================ SONDA DE BUGS ================")

@@ -54,7 +54,8 @@ func _build_trees(rng: RandomNumberGenerator) -> void:
 	foliage_mesh.radial_segments = 7
 	foliage_mesh.rings = 5
 	var foliage_mat := StandardMaterial3D.new()
-	foliage_mat.albedo_color = Color(0.24, 0.4, 0.17)
+	# folhagem de cada cenário: verde, azul-noite e coberta de neve
+	foliage_mat.albedo_color = [Color(0.24, 0.4, 0.17), Color(0.13, 0.26, 0.22), Color(0.78, 0.84, 0.88)][GameState.scenario]
 	foliage_mat.roughness = 0.9
 	foliage_mesh.material = foliage_mat
 

@@ -80,20 +80,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.7, -0.19)
 mesh = SubResource("EyeMesh")
 surface_material_override/0 = SubResource("EyeMat")
 
-[node name="Head" type="Area3D" parent="."]
+[node name="Head" type="Area3D" parent="." groups=["enemy_hitbox"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
 collision_layer = 16
 collision_mask = 0
-groups = ["enemy_hitbox"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Head"]
 shape = SubResource("HeadHitShape")
 
-[node name="BodyHitbox" type="Area3D" parent="."]
+[node name="BodyHitbox" type="Area3D" parent="." groups=["enemy_hitbox"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 collision_layer = 16
 collision_mask = 0
-groups = ["enemy_hitbox"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHitbox"]
 shape = SubResource("BodyHitShape")

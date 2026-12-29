@@ -37,6 +37,7 @@ func _build_sounds() -> void:
 	_streams["click"] = _make_click()
 	_streams["footstep"] = _make_impact(90.0, 0.07, 0.6)
 	_streams["wave_start"] = _make_wave_start()
+	_streams["orb"] = _make_orb()
 	_streams["damage"] = _make_impact(140.0, 0.18, 0.45)
 
 # ---------------------------------------------------------------------------
@@ -137,6 +138,19 @@ func _make_click() -> AudioStreamWAV:
 	for i in range(n):
 		var t: float = float(i) / n
 		raw[i] = randf_range(-1.0, 1.0) * (1.0 - t) * 0.5
+	return _make_stream(raw)
+
+## Esfera mágica: apito que desce com um tremor.
+func _make_orb() -> AudioStreamWAV:
+	var dur: float = 0.35
+	var n: int = int(MIX_RATE * dur)
+	var raw := PackedFloat32Array()
+	raw.resize(n)
+	var phase: float = 0.0
+	for i in range(n):
+		var prog: float = float(i) / n
+		phase += TAU * (lerpf(760.0, 260.0, prog) + sin(prog * 60.0) * 40.0) / MIX_RATE
+		raw[i] = sin(phase) * sin(PI * prog) * 0.5
 	return _make_stream(raw)
 
 func _make_wave_start() -> AudioStreamWAV:

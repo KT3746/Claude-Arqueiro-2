@@ -18,7 +18,9 @@ A flecha é um projétil físico de verdade — sofre efeito de gravidade e form
 ## Modos
 
 - **Campo de Treino**: alvos parados, um pendular (balançando) e um giratório (que vira de perfil), pra treinar mira e timing.
-- **Modo Ondas**: espectros surgem das ruínas em ondas crescentes e avançam até você. Acerte a cabeça para dano/pontuação extra. Sobreviva o quanto puder.
+- **Modo Ondas**: espectros surgem das ruínas em ondas crescentes e avançam até você. Acerte a cabeça para dano/pontuação extra. Sobreviva o quanto puder. A partir da onda 4 aparecem feiticeiros que lançam esferas (desvie ou derrube a flechadas) e a cada 5 ondas vem o Guardião das Ruínas. Ao limpar uma onda, escolha 1 de 3 melhorias.
+
+Três cenários no menu: floresta ao entardecer, noite de lua cheia e campo nevado.
 
 ## Feedback e qualidade de vida
 

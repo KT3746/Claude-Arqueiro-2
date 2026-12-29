@@ -13,6 +13,12 @@ extends RigidBody3D
 var _stuck := false
 var _age: float = 0.0
 var damage: int = 20
+## Flechas extras do leque (e o 2º inimigo atravessado) não contam na precisão nem no combo.
+var is_extra: bool = false
+var pierce: int = 0
+var burn_level: int = 0
+var _already_hit: Array = []
+var _last_tip: Vector3 = Vector3.INF
 
 var hit_effect_scene: PackedScene = preload("res://scenes/entities/HitEffect.tscn")
 
@@ -39,6 +45,20 @@ func _physics_process(delta: float) -> void:
 		return
 	if linear_velocity.length() > 0.5:
 		look_at(global_position + linear_velocity.normalized(), Vector3.UP if abs(linear_velocity.normalized().dot(Vector3.UP)) < 0.99 else Vector3.FORWARD)
+	_sweep_tip()
+
+## No tiro mais forte a flecha anda ~70 cm por quadro e podia pular por cima de
+## uma cabeça sem encostar. Este raio confere o trecho entre um quadro e outro.
+func _sweep_tip() -> void:
+	var tip: Vector3 = tip_sensor.global_position
+	if _last_tip != Vector3.INF:
+		var query := PhysicsRayQueryParameters3D.create(_last_tip, tip, 24)
+		query.collide_with_areas = true
+		query.collide_with_bodies = false
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty() and hit.collider is Area3D:
+			_on_tip_area_entered(hit.collider)
+	_last_tip = tip
 
 func launch(from: Vector3, velocity: Vector3) -> void:
 	global_position = from
@@ -68,12 +88,24 @@ func _on_tip_area_entered(area: Area3D) -> void:
 		_stick_to(area)
 	elif area.is_in_group("enemy_hitbox"):
 		var enemy = area.get_parent()
+		if enemy == null or enemy in _already_hit:
+			return
+		_already_hit.append(enemy)
 		var is_headshot: bool = area.name == "Head"
 		if enemy and enemy.has_method("take_damage"):
+			if burn_level > 0 and enemy.has_method("burn"):
+				enemy.burn(burn_level)
 			enemy.take_damage(damage, is_headshot)
-		GameState.register_hit(50 if is_headshot else 20, "Cabeça!" if is_headshot else "Acerto")
+		if enemy.is_in_group("orb"):
+			GameState.register_hit(15, "Esfera desfeita", not is_extra and _already_hit.size() == 1)
+			_spawn_hit_effect(tip_sensor.global_position)
+			return
+		GameState.register_hit(50 if is_headshot else 20, "Cabeça!" if is_headshot else "Acerto", not is_extra and _already_hit.size() == 1)
 		Audio.play("impact_flesh", -2.0, randf_range(0.9, 1.15))
 		_spawn_hit_effect(tip_sensor.global_position)
+		if pierce > 0:
+			pierce -= 1
+			return
 		_stick_to(area)
 
 func _spawn_hit_effect(at_position: Vector3) -> void:
