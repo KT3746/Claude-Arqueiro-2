@@ -85,6 +85,9 @@ func _ready() -> void:
 	_build_backdrop()
 	# No navegador não há para onde sair.
 	%QuitButton.visible = not OS.has_feature("web")
+	if DisplayServer.is_touchscreen_available():
+		$Hint.text = "Arraste na esquerda para andar e na direita para olhar. Segure ATIRAR e solte."
+		$Hint.add_theme_font_size_override("font_size", 20)
 	%TrainingButton.grab_focus()
 	_update_records()
 
